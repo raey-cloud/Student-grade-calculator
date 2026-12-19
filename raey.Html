@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Grade Calculator</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #102a43, #087f5b);
+            margin: 0;
+            padding: 30px 15px;
+        }
+
+        .container {
+            background: white;
+            max-width: 550px;
+            margin: auto;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        h1, h2 {
+            text-align: center;
+            color: #087f5b;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-top: 7px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 20px;
+            background: #087f5b;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #065f46;
+        }
+
+        .course {
+            margin-bottom: 15px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        #result {
+            background: #e8f5e9;
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 10px;
+            line-height: 1.8;
+        }
+
+        .message {
+            text-align: center;
+            color: red;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🎓 Student Grade Calculator</h1>
+
+    <!-- Student Information -->
+    <div id="studentSection">
+
+        <h2>Student Information</h2>
+
+        <label>Student ID</label>
+        <input type="text" id="studentID" placeholder="Enter Student ID">
+
+        <label>Student Name</label>
+        <input type="text" id="studentName" placeholder="Enter Student Name">
+
+        <button type="button" onclick="continueStudent()">
+            Continue ➜
+        </button>
+
+        <p id="message" class="message"></p>
+
+    </div>
+
+    <!-- Course Marks Section -->
+    <div id="courseSection" class="hidden">
+
+        <h2>📚 Enter Your Course Marks</h2>
+
+        <div id="courses"></div>
+
+        <button type="button" onclick="calculateGrade()">
+            Calculate Result
+        </button>
+
+        <div id="result" class="hidden"></div>
+
+        <button type="button" id="newStudentButton"
+                class="hidden" onclick="newStudent()">
+            New Student
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+    // List of courses
+    const courseNames = [
+        "Computer Graphics",
+        "Web Design",
+        "Cyber Security",
+        "Object Oriented Programming",
+        "Networking"
+    ];
+
+
+    // Continue button function
+    function continueStudent() {
+
+        let id = document.getElementById("studentID").value.trim();
+        let name = document.getElementById("studentName").value.trim();
+
+        if (id === "" || name === "") {
+            document.getElementById("message").innerHTML =
+                "Please enter your Student ID and Name!";
+            return;
+        }
+
+        document.getElementById("message").innerHTML = "";
+
+        let courseHTML = "";
+
+        courseNames.forEach(function(course, index) {
+
+            courseHTML += `
+                <div class="course">
+
+                    <label>${course}</label>
+
+                    <input
+                        type="number"
+                        id="score${index}"
+                        placeholder="Enter mark (0-100)"
+                        min="0"
+                        max="100"
+                        step="0.01">
+
+                </div>
+            `;
+
+        });
+
+        document.getElementById("courses").innerHTML = courseHTML;
+
+        document.getElementById("courseSection")
+            .classList.remove("hidden");
+
+        document.getElementById("result")
+            .classList.add("hidden");
+
+        document.getElementById("newStudentButton")
+            .classList.add("hidden");
+
+        document.getElementById("courseSection")
+            .scrollIntoView({ behavior: "smooth" });
+
+    }
+
+
+    // Calculate grade function
+    function calculateGrade() {
+
+        let id = document.getElementById("studentID").value.trim();
+        let name = document.getElementById("studentName").value.trim();
+
+        let total = 0;
+        let marksHTML = "";
+
+        for (let i = 0; i < courseNames.length; i++) {
+
+            let input = document.getElementById("score" + i);
+            let mark = input.value.trim();
+
+            if (mark === "") {
+                alert("Please enter marks for all courses!");
+                input.focus();
+                return;
+            }
+
+            let score = Number(mark);
+
+            if (!Number.isFinite(score) || score < 0 || score > 100) {
+                alert("Marks must be between 0 and 100!");
+                input.focus();
+                return;
+            }
+
+            total += score;
+
+            marksHTML += `
+                <p>
+                    <strong>${courseNames[i]}:</strong>
+                    ${score.toFixed(2)}
+                </p>
+            `;
+
+        }
+
+        let average = total / courseNames.length;
+        let grade;
+        let performance;
+
+        if (average >= 90) {
+            grade = "A+";
+            performance = "Excellent Performance! 🌟";
+        }
+        else if (average >= 85) {
+            grade = "A";
+            performance = "Very Good Performance!";
+        }
+        else if (average >= 80) {
+            grade = "B+";
+            performance = "Great Performance!";
+        }
+        else if (average >= 75) {
+            grade = "B";
+            performance = "Good Performance!";
+        }
+        else if (average >= 70) {
+            grade = "C+";
+            performance = "Above Average!";
+        }
+        else if (average >= 60) {
+            grade = "C";
+            performance = "Satisfactory Performance!";
+        }
+        else if (average >= 50) {
+            grade = "D";
+            performance = "You Passed!";
+        }
+        else {
+            grade = "F";
+            performance = "You Failed. Keep Practicing!";
+        }
+
+        document.getElementById("result").innerHTML = `
+
+            <h2>🎉 Student Result</h2>
+
+            <p><strong>Congratulations, ${name}!</strong></p>
+
+            <p><strong>Student ID:</strong> ${id}</p>
+
+            <hr>
+
+            <h3>Course Marks</h3>
+
+            ${marksHTML}
+
+            <hr>
+
+            <p><strong>Total Marks:</strong>
+                ${total.toFixed(2)} / 500
+            </p>
+
+            <p><strong>Average:</strong>
+                ${average.toFixed(2)}%
+            </p>
+
+            <p><strong>Final Grade:</strong>
+                ${grade}
+            </p>
+
+            <h3>${performance}</h3>
+
+        `;
+
+        document.getElementById("result")
+            .classList.remove("hidden");
+
+        document.getElementById("newStudentButton")
+            .classList.remove("hidden");
+
+        document.getElementById("result")
+            .scrollIntoView({ behavior: "smooth" });
+
+    }
+
+
+    // Start a new student
+    function newStudent() {
+
+        document.getElementById("studentID").value = "";
+        document.getElementById("studentName").value = "";
+
+        document.getElementById("courseSection")
+            .classList.add("hidden");
+
+        document.getElementById("result")
+            .classList.add("hidden");
+
+        document.getElementById("message").innerHTML = "";
+
+        document.getElementById("studentSection")
+            .scrollIntoView({ behavior: "smooth" });
+
+    }
+
+</script>
+
+</body>
+</html>
